@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "langbridge"
+version = "0.2.0"
+description = "Translate common teaching code between 20 programming languages, B, x86-64 assembly and raw machine code"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "manwcismo" }]
+keywords = ["transpiler", "c", "python", "javascript", "education"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Education",
+    "Topic :: Software Development :: Code Generators",
+]
+dependencies = []
+
+[project.scripts]
+langbridge = "langbridge.cli:main"
+
+[tool.setuptools]
+packages = ["langbridge"]
