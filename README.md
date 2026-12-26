@@ -1,5 +1,9 @@
 # LangBridge
 
+**▶ 在线演示（浏览器里直接转换，无需安装）：https://manwcismo.github.io/langbridge/**
+
+![LangBridge 演示：C 代码一键转成 Python](docs/demo.png)
+
 **23 个目标的代码翻译器** —— 20 种编程语言 + B 语言 + x86-64 汇编 + 原始机器码，
 把常见教学代码在它们之间互转。拖入一个 `.rs` 文件，选择输出 Go，
 就能拿到等价代码；反过来也行。
