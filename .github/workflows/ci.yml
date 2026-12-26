@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+      - name: Smoke-test the CLI
+        run: |
+          python -m langbridge examples/fibonacci.c --to python
+          python -m langbridge examples/grade.py --to c
+          python -m langbridge examples/squares.js --to python
+          python -m langbridge examples/fibonacci.rs --to go
+          python -m langbridge examples/grade.py --to asm > /dev/null
+          python -m langbridge examples/grade.py --to binary > /dev/null
