@@ -112,6 +112,8 @@ print(result.warnings)   # 有损转换会在这里说明
 
 `examples/` 里每种语言都有一个 Fibonacci 小例子，可以逐个试。
 
+23 个目标的完整示例输入/输出/用法见 [docs/EXAMPLES.md](docs/EXAMPLES.md)。
+
 ## 汇编与机器码（诚实说明）
 
 - **汇编**是 x86-64 NASM 风格子集。IR → 汇编生成可读的完整小程序
