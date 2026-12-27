@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 
 from . import __version__
@@ -33,6 +34,17 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _binary_source_text(raw: bytes) -> str:
+    """Raw machine-code bytes, or a hex-dump text file, as hex text."""
+    try:
+        text = raw.decode("ascii").strip()
+    except UnicodeDecodeError:
+        text = ""
+    if text and re.fullmatch(r"[0-9a-fA-F\s]+", text):
+        return text  # hex text file, not raw bytes
+    return raw.hex()
+
+
 def main(argv=None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -45,30 +57,35 @@ def main(argv=None) -> int:
         parser.error("--to is required unless --web is used")
 
     if args.input == "-":
-        source = sys.stdin.read()
-        if args.source in ("binary", "bin"):
-            source = sys.stdin.buffer.read().hex() if False else source
         source_lang = args.source
         if not source_lang:
             parser.error("--from is required when reading from stdin")
+        if source_lang in ("binary", "bin"):
+            buffer = getattr(sys.stdin, "buffer", None)
+            raw = buffer.read() if buffer is not None \
+                else sys.stdin.read().encode("utf-8")
+            source = _binary_source_text(raw)
+        else:
+            try:
+                source = sys.stdin.read()
+            except UnicodeDecodeError:
+                print("error: stdin is not valid UTF-8 text",
+                      file=sys.stderr)
+                return 2
     else:
         try:
-            if args.input.lower().endswith(".bin") or \
+            if args.input.lower().endswith((".bin", ".hex")) or \
                     args.source in ("binary", "bin"):
                 with open(args.input, "rb") as fh:
-                    raw = fh.read()
-                try:
-                    text = raw.decode("ascii").strip()
-                except UnicodeDecodeError:
-                    text = ""
-                import re as _re
-                if text and _re.fullmatch(r"[0-9a-fA-F\s]+", text):
-                    source = text  # hex text file, not raw bytes
-                else:
-                    source = raw.hex()
+                    source = _binary_source_text(fh.read())
             else:
                 with open(args.input, encoding="utf-8") as fh:
                     source = fh.read()
+        except UnicodeDecodeError:
+            print(f"error: {args.input} is not valid UTF-8 text; "
+                  "pass --from binary for raw machine code",
+                  file=sys.stderr)
+            return 2
         except OSError as exc:
             print(f"error: cannot read {args.input}: {exc.strerror}", file=sys.stderr)
             return 2

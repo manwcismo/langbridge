@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- CLI: `--from binary` now actually reads raw machine-code bytes from
+  stdin (previously the bytes were dropped); `.hex` files are detected
+  as `binary`; non-UTF-8 input files report a clean error (exit 2)
+  instead of a traceback.
+- Library: `convert()` / `normalize_language()` raise
+  `ConversionError` for non-string arguments instead of leaking
+  `TypeError`/`AttributeError`.
+- Web UI: reject non-object JSON bodies and oversized requests with
+  HTTP 400 instead of crashing the handler.
+
 ## 0.2.0 — 2026-12-26
 
 Expanded from 3 languages to 23 targets, all through the same IR.

@@ -42,7 +42,7 @@
 | Haskell | `haskell` | `.hs .lhs` | `main = do` / `print` |
 | B | `b` | `.b` | `main() { extrn printf; … }` |
 | x86-64 汇编 | `asm` | `.asm .s` | NASM 风格 / Linux syscall |
-| 机器码 | `binary` | `.bin` | 原始 x86-64 字节（hex dump 显示） |
+| 机器码 | `binary` | `.bin .hex` | 原始 x86-64 字节（hex dump 显示） |
 
 所有语言都先解析成同一套 IR，再从 IR 生成目标语言，所以任意两种语言
 之间都能互转（23 × 22 个方向），不需要为每一对语言单独写转换器。
@@ -74,7 +74,15 @@ echo 'print(1 + 2)' | python -m langbridge - --from python --to kotlin
 ```bash
 pip install .
 langbridge examples/fibonacci.c --to javascript
+langbridge --version
 ```
+
+退出码：`0` 成功；`1` 转换失败（语法不支持等，原因打到 stderr）；
+`2` 读/写文件失败、输入不是 UTF-8 文本，或参数错误（如无法按扩展名
+识别源语言又没给 `--from`）。`--from` / `--to` 还接受别名
+`py`、`js`、`c++`、`c#`、`assembly`、`bin`。机器码作源时，
+`.bin` 原始字节、`.hex` 十六进制文本、以及
+`--from binary` 从 stdin 读原始字节都支持。
 
 ## 网页版（拖拽转换）
 
@@ -111,6 +119,7 @@ print(result.warnings)   # 有损转换会在这里说明
 - 注释尽量保留
 
 `examples/` 里每种语言都有一个 Fibonacci 小例子，可以逐个试。
+
 
 ## 汇编与机器码（诚实说明）
 

@@ -43,6 +43,36 @@ class TestCli(unittest.TestCase):
             code = main(["/nonexistent/nope.c", "--to", "python"])
         self.assertEqual(code, 2)
 
+    def test_stdin_binary_raw_bytes(self):
+        raw = bytes.fromhex("b80500000083c003c3")  # mov eax,5; add eax,3; ret
+        stdin = io.TextIOWrapper(io.BytesIO(raw))
+        out = io.StringIO()
+        with mock.patch("sys.stdin", stdin), redirect_stdout(out), \
+                redirect_stderr(io.StringIO()):
+            code = main(["-", "--from", "binary", "--to", "python"])
+        self.assertEqual(code, 0)
+        self.assertIn("print(5 + 3)", out.getvalue())
+
+    def test_hex_file_detected_as_binary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "add.hex"
+            src.write_text("b8 05 00 00 00 83 c0 03 c3\n", encoding="utf-8")
+            out = io.StringIO()
+            with redirect_stdout(out), redirect_stderr(io.StringIO()):
+                code = main([str(src), "--to", "python"])
+        self.assertEqual(code, 0)
+        self.assertIn("print(5 + 3)", out.getvalue())
+
+    def test_non_utf8_file_returns_2(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "bad.py"
+            src.write_bytes(b'print("\xff")')
+            err = io.StringIO()
+            with redirect_stderr(err):
+                code = main([str(src), "--to", "c"])
+        self.assertEqual(code, 2)
+        self.assertIn("not valid UTF-8", err.getvalue())
+
     def test_parse_error_returns_1(self):
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp) / "bad.py"
@@ -95,6 +125,11 @@ class TestWeb(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn('print("hi")', data["code"])
         self.assertEqual(data["source_language"], "c")
+
+    def test_convert_endpoint_rejects_non_object_json(self):
+        status, data = self._post(["not", "an", "object"])
+        self.assertEqual(status, 400)
+        self.assertIn("error", data)
 
     def test_convert_endpoint_error(self):
         status, data = self._post({"code": "def broken(:", "from": "python",

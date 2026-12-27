@@ -168,7 +168,7 @@
         <button id="clear" type="button">清空</button>
       </div>
       <textarea id="input" spellcheck="false"
-        placeholder="// 在这里粘贴代码，或把源文件拖进来&#10;// 支持 .c .cpp .py .js .ts .java .cs .go .rs .php .rb .kt .swift .dart .scala .lua .pl .r .jl .hs .b .asm .bin 等扩展名自动识别"></textarea>
+        placeholder="// 在这里粘贴代码，或把源文件拖进来&#10;// 支持 .c .cpp .py .js .ts .java .cs .go .rs .php .rb .kt .swift .dart .scala .lua .pl .r .jl .hs .b .asm .bin .hex 等扩展名自动识别"></textarea>
     </section>
 
     <section class="pane">
@@ -223,7 +223,7 @@ const EXTENSIONS = {
   ".scala": "scala", ".sc": "scala", ".lua": "lua", ".pl": "perl",
   ".pm": "perl", ".r": "r", ".jl": "julia", ".hs": "haskell",
   ".lhs": "haskell", ".b": "b", ".asm": "asm", ".s": "asm",
-  ".bin": "binary"
+  ".bin": "binary", ".hex": "binary"
 };
 /* 与 converter.py 的 OUTPUT_EXTENSIONS 一致 */
 const OUTPUT_EXTENSIONS = {
@@ -410,7 +410,7 @@ function hexDumpToBytes(text) {
 async function loadFile(file) {
   const detected = detectFromFilename(file.name);
   if (detected) srcLang.value = detected;
-  if (detected === "binary" || /\.bin$/i.test(file.name)) {
+  if (/\.bin$/i.test(file.name)) {
     const buf = new Uint8Array(await file.arrayBuffer());
     input.value = bytesToHexDump(buf);
     srcLang.value = "binary";

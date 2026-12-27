@@ -36,7 +36,8 @@ EXTENSIONS = {".c": "c", ".h": "c", ".cpp": "cpp", ".cc": "cpp",
               ".scala": "scala", ".sc": "scala", ".lua": "lua",
               ".pl": "perl", ".pm": "perl", ".r": "r", ".jl": "julia",
               ".hs": "haskell", ".lhs": "haskell", ".b": "b",
-              ".asm": "asm", ".s": "asm", ".bin": "binary"}
+              ".asm": "asm", ".s": "asm", ".bin": "binary",
+              ".hex": "binary"}
 OUTPUT_EXTENSIONS = {"c": ".c", "cpp": ".cpp", "python": ".py",
                      "javascript": ".js", "typescript": ".ts",
                      "java": ".java", "csharp": ".cs", "go": ".go",
@@ -48,6 +49,9 @@ OUTPUT_EXTENSIONS = {"c": ".c", "cpp": ".cpp", "python": ".py",
 
 
 def normalize_language(name: str) -> str:
+    if not isinstance(name, str):
+        raise ConversionError(
+            f"unsupported language {name!r}; choose from {', '.join(LANGUAGES)}")
     key = name.strip().lower()
     key = ALIASES.get(key, key)
     if key not in LANGUAGES:
@@ -57,10 +61,15 @@ def normalize_language(name: str) -> str:
 
 
 def detect_language(filename: str) -> str | None:
+    if not isinstance(filename, str):
+        return None
     return EXTENSIONS.get(os.path.splitext(filename)[1].lower())
 
 
 def convert(source: str, source_language: str, target_language: str) -> ConversionResult:
+    if not isinstance(source, str):
+        raise ConversionError(
+            f"source code must be str, got {type(source).__name__}")
     src_lang = normalize_language(source_language)
     dst_lang = normalize_language(target_language)
     if src_lang == "python":

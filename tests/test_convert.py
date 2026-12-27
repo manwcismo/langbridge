@@ -222,6 +222,14 @@ class TestErrors(unittest.TestCase):
         with self.assertRaises(ConversionError):
             convert("x = 1", "cobol", "python")
 
+    def test_non_string_arguments_raise_conversion_error(self):
+        with self.assertRaises(ConversionError):
+            convert(None, "python", "c")
+        with self.assertRaises(ConversionError):
+            convert("x = 1", None, "c")
+        self.assertIsNone(detect_language(None))
+        self.assertEqual(detect_language("add.hex"), "binary")
+
     def test_class_rejected_clearly(self):
         with self.assertRaises(ConversionError):
             convert("class Foo:\n    pass\n", "python", "javascript")

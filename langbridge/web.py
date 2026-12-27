@@ -196,7 +196,11 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             length = int(self.headers.get("Content-Length", 0))
+            if length < 0 or length > 2_000_000:
+                raise ValueError("request body too large")
             payload = json.loads(self.rfile.read(length) or b"{}")
+            if not isinstance(payload, dict):
+                raise ValueError("JSON body must be an object")
             source_lang = payload.get("from", "auto")
             if source_lang in ("auto", "", None):
                 source_lang = detect_language(payload.get("filename", ""))
